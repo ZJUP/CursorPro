@@ -1,0 +1,285 @@
+﻿<Window x:Class="CursorTrackerPro.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Cursor Pro - 鼠标箭头显示中英文标识" Height="1000" Width="1200" 
+        WindowStartupLocation="CenterScreen" Background="#F3F3F3">
+
+    <Window.Resources>
+        <DataTemplate x:Key="ColorItemTemplate">
+            <StackPanel Orientation="Horizontal">
+                <Border Width="16" Height="16" Background="{Binding Brush}" BorderBrush="#CCC" BorderThickness="1" Margin="0,0,8,0" CornerRadius="2"/>
+                <TextBlock Text="{Binding Name}" VerticalAlignment="Center"/>
+            </StackPanel>
+        </DataTemplate>
+        <Storyboard x:Key="PreviewBlinkAnim" RepeatBehavior="Forever" AutoReverse="True">
+            <DoubleAnimation Storyboard.TargetProperty="Opacity" From="1.0" To="0.2"/>
+        </Storyboard>
+        <Style x:Key="DropTargetStyle" TargetType="Border">
+            <Setter Property="BorderBrush" Value="#DDD"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="CornerRadius" Value="5"/>
+            <Setter Property="Height" Value="80"/>
+            <Setter Property="AllowDrop" Value="True"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="15">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="650"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <ScrollViewer Grid.Column="0" Margin="0,0,15,0" VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+                <GroupBox Header="1. 模式选择" Padding="10" Background="White" Margin="0,0,0,15">
+                    <StackPanel Orientation="Horizontal">
+                        <RadioButton x:Name="RadioImg" Content="🖼️ 动图模式" GroupName="Mode" IsChecked="True" Checked="Mode_Changed" Margin="0,0,20,0" FontSize="14" FontWeight="Bold"/>
+                        <RadioButton x:Name="RadioTxt" Content="🔤 文字模式" GroupName="Mode" Checked="Mode_Changed" FontSize="14" FontWeight="Bold"/>
+                    </StackPanel>
+                </GroupBox>
+
+                <TabControl x:Name="TabSettings" BorderThickness="0" Background="Transparent" SelectedIndex="0" Margin="0,0,0,15">
+                    <TabControl.Resources>
+                        <Style TargetType="TabItem">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                        </Style>
+                    </TabControl.Resources>
+
+                    <TabItem>
+                        <StackPanel>
+                            <GroupBox Header="图片设置 (支持从下方库直接拖入框中)" Padding="10" Background="White">
+                                <StackPanel>
+                                    <Grid Margin="0,0,0,15">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition/>
+                                            <ColumnDefinition/>
+                                            <ColumnDefinition/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Margin="0,0,5,0">
+                                            <TextBlock Text="中文态:" FontWeight="Bold" Margin="0,0,0,5"/>
+                                            <Border Style="{StaticResource DropTargetStyle}" Drop="Img_Drop" Tag="Cn">
+                                                <Image x:Name="SetImgCn" Stretch="Uniform" Margin="5"/>
+                                            </Border>
+                                            <Button Content="📂 选择..." Click="BtnSel_Click" Tag="Cn" Margin="0,5,0,0"/>
+                                            <TextBlock x:Name="TxtPathCn" Text="..." FontSize="10" Foreground="Gray" TextTrimming="CharacterEllipsis"/>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1" Margin="5,0,5,0">
+                                            <TextBlock Text="英文 (小写):" FontWeight="Bold" Margin="0,0,0,5"/>
+                                            <Border Style="{StaticResource DropTargetStyle}" Drop="Img_Drop" Tag="EnSmall">
+                                                <Image x:Name="SetImgEnSmall" Stretch="Uniform" Margin="5"/>
+                                            </Border>
+                                            <Button Content="📂 选择..." Click="BtnSel_Click" Tag="EnSmall" Margin="0,5,0,0"/>
+                                            <TextBlock x:Name="TxtPathEnSmall" Text="..." FontSize="10" Foreground="Gray" TextTrimming="CharacterEllipsis"/>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2" Margin="5,0,0,0">
+                                            <TextBlock Text="英文 (大写):" FontWeight="Bold" Margin="0,0,0,5"/>
+                                            <Border Style="{StaticResource DropTargetStyle}" Drop="Img_Drop" Tag="EnCaps">
+                                                <Image x:Name="SetImgEnCaps" Stretch="Uniform" Margin="5"/>
+                                            </Border>
+                                            <Button Content="📂 选择..." Click="BtnSel_Click" Tag="EnCaps" Margin="0,5,0,0"/>
+                                            <TextBlock x:Name="TxtPathEnCaps" Text="..." FontSize="10" Foreground="Gray" TextTrimming="CharacterEllipsis"/>
+                                        </StackPanel>
+                                    </Grid>
+                                    <TextBlock Text="缩放比例:" Margin="0,5,0,0"/>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition/>
+                                            <ColumnDefinition Width="50"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Slider x:Name="SliderScale" Minimum="0.2" Maximum="3.0" Value="1.0" TickFrequency="0.1" IsSnapToTickEnabled="True" ValueChanged="Setting_Changed"/>
+                                        <TextBox Grid.Column="1" Text="{Binding ElementName=SliderScale, Path=Value, StringFormat=F1}" VerticalAlignment="Center" HorizontalContentAlignment="Center"/>
+                                    </Grid>
+                                </StackPanel>
+                            </GroupBox>
+
+                            <GroupBox Header="本地动图库 (支持批量上传，最多20张，右键删除)" Padding="5" Background="White" Margin="0,10,0,0">
+                                <StackPanel>
+                                    <Button Content="⬆ 批量上传新图片到库..." Click="BtnUpload_Click" HorizontalAlignment="Left" Margin="5"/>
+                                    <ScrollViewer Height="150" VerticalScrollBarVisibility="Auto">
+                                        <ItemsControl x:Name="ListLibrary">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <WrapPanel/>
+                                                </ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Border Width="60" Height="60" Margin="5" BorderBrush="#EEE" BorderThickness="1" CornerRadius="4" Background="#FAFAFA" ToolTip="{Binding Path}">
+                                                        <Image Source="{Binding Path}" Stretch="Uniform" MouseMove="Lib_MouseMove" MouseRightButtonUp="Lib_Del" Cursor="Hand" Tag="{Binding Path}"/>
+                                                    </Border>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </ScrollViewer>
+                                </StackPanel>
+                            </GroupBox>
+                        </StackPanel>
+                    </TabItem>
+
+                    <TabItem>
+                        <GroupBox Header="文字外观" Padding="10" Background="White">
+                            <StackPanel>
+                                <Grid Margin="0,5">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="60"/>
+                                        <ColumnDefinition/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="字体:" VerticalAlignment="Center"/>
+                                    <ComboBox x:Name="ComboFonts" Grid.Column="1" SelectionChanged="Setting_Changed"/>
+                                </Grid>
+                                <Grid Margin="0,5">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="60"/>
+                                        <ColumnDefinition/>
+                                        <ColumnDefinition Width="15"/>
+                                        <ColumnDefinition Width="40"/>
+                                        <ColumnDefinition Width="100"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="中文:" VerticalAlignment="Center"/>
+                                    <TextBox x:Name="InputTxtCn" Grid.Column="1" Text="中" TextChanged="Setting_Changed"/>
+                                    <TextBlock Text="色:" Grid.Column="3" VerticalAlignment="Center"/>
+                                    <ComboBox x:Name="ComboColorCn" Grid.Column="4" ItemTemplate="{StaticResource ColorItemTemplate}" SelectionChanged="Setting_Changed"/>
+                                </Grid>
+                                <Grid Margin="0,5">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="60"/>
+                                        <ColumnDefinition/>
+                                        <ColumnDefinition Width="15"/>
+                                        <ColumnDefinition Width="40"/>
+                                        <ColumnDefinition Width="100"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="英小写:" VerticalAlignment="Center"/>
+                                    <TextBox x:Name="InputTxtEnSmall" Grid.Column="1" Text="en" TextChanged="Setting_Changed"/>
+                                    <TextBlock Text="色:" Grid.Column="3" VerticalAlignment="Center"/>
+                                    <ComboBox x:Name="ComboColorEnSmall" Grid.Column="4" ItemTemplate="{StaticResource ColorItemTemplate}" SelectionChanged="Setting_Changed"/>
+                                </Grid>
+                                <Grid Margin="0,5">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="60"/>
+                                        <ColumnDefinition/>
+                                        <ColumnDefinition Width="15"/>
+                                        <ColumnDefinition Width="40"/>
+                                        <ColumnDefinition Width="100"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="英大写:" VerticalAlignment="Center"/>
+                                    <TextBox x:Name="InputTxtEnCaps" Grid.Column="1" Text="EN" TextChanged="Setting_Changed"/>
+                                    <TextBlock Text="色:" Grid.Column="3" VerticalAlignment="Center"/>
+                                    <ComboBox x:Name="ComboColorEnCaps" Grid.Column="4" ItemTemplate="{StaticResource ColorItemTemplate}" SelectionChanged="Setting_Changed"/>
+                                </Grid>
+                                <TextBlock Text="字号大小:" Margin="0,10,0,0"/>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition/>
+                                        <ColumnDefinition Width="50"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Slider x:Name="SliderFontSize" Minimum="10" Maximum="60" Value="16" ValueChanged="Setting_Changed"/>
+                                    <TextBox Grid.Column="1" Text="{Binding ElementName=SliderFontSize, Path=Value, StringFormat=F0}" VerticalAlignment="Center" HorizontalContentAlignment="Center"/>
+                                </Grid>
+                                <WrapPanel Margin="0,15,0,0">
+                                    <CheckBox x:Name="ChkBold" Content="加粗" Margin="0,0,15,0" Checked="Setting_Changed" Unchecked="Setting_Changed"/>
+                                    <CheckBox x:Name="ChkItalic" Content="斜体" Margin="0,0,15,0" Checked="Setting_Changed" Unchecked="Setting_Changed"/>
+                                    <CheckBox x:Name="ChkShadow" Content="描边" Margin="0,0,15,0" Checked="Setting_Changed" Unchecked="Setting_Changed"/>
+                                </WrapPanel>
+                            </StackPanel>
+                        </GroupBox>
+                    </TabItem>
+                </TabControl>
+
+                <GroupBox Header="动画特效" Padding="10" Background="White" Margin="0,0,0,15">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition/>
+                            <ColumnDefinition Width="50"/>
+                        </Grid.ColumnDefinitions>
+                        <CheckBox x:Name="ChkBlink" Content="开启呼吸动画" VerticalAlignment="Center" Checked="Setting_Changed" Unchecked="Setting_Changed"/>
+                        <Slider x:Name="SliderBlink" Grid.Column="1" Margin="15,0,0,0" Minimum="0.2" Maximum="3.0" Value="1.0" IsDirectionReversed="True" ValueChanged="Setting_Changed"/>
+                        <TextBox Grid.Column="2" Text="{Binding ElementName=SliderBlink, Path=Value, StringFormat=F1}" VerticalAlignment="Center" HorizontalContentAlignment="Center"/>
+                    </Grid>
+                </GroupBox>
+
+                <GroupBox Header="位置微调 (相对于鼠标箭头)" Padding="10" Background="White">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="120"/>
+                            <ColumnDefinition/>
+                        </Grid.ColumnDefinitions>
+                        <UniformGrid Columns="3" Rows="3" Width="90" Height="90" HorizontalAlignment="Left">
+                            <Button Content="↖" Tag="-30,-30" Click="Pos_Click"/>
+                            <Button Content="↑" Tag="10,-35" Click="Pos_Click"/>
+                            <Button Content="↗" Tag="30,-30" Click="Pos_Click"/>
+                            <Button Content="←" Tag="-35,10" Click="Pos_Click"/>
+                            <Button Content="●" Tag="15,15" Click="Pos_Click"/>
+                            <Button Content="→" Tag="35,10" Click="Pos_Click"/>
+                            <Button Content="↙" Tag="-30,30" Click="Pos_Click"/>
+                            <Button Content="↓" Tag="10,35" Click="Pos_Click"/>
+                            <Button Content="↘" Tag="30,30" Click="Pos_Click"/>
+                        </UniformGrid>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="20,0,0,0">
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                                <TextBlock Text="X 偏移:" Width="50"/>
+                                <TextBox x:Name="InputX" Width="60" TextChanged="Setting_Changed"/>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="Y 偏移:" Width="50"/>
+                                <TextBox x:Name="InputY" Width="60" TextChanged="Setting_Changed"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Grid>
+                </GroupBox>
+
+                <Border Background="#E6F7FF" BorderBrush="#1890FF" BorderThickness="1" CornerRadius="5" Padding="15" Margin="0,20,0,10">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <TextBlock Text="🛠️ 系统级设置 (System)" FontWeight="Bold" Foreground="#0050B3" Margin="0,0,0,10"/>
+                        <Grid Grid.Row="1">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition/>
+                                <ColumnDefinition/>
+                            </Grid.ColumnDefinitions>
+                            <CheckBox x:Name="ChkRunAsAdmin" Content="🛡️ 默认以管理员权限运行" FontSize="14" FontWeight="Bold" VerticalAlignment="Center" Click="BtnAdmin_Click"/>
+                            <CheckBox x:Name="ChkAutoStart" Grid.Column="1" Content="🚀 开机自动启动" FontSize="14" FontWeight="Bold" VerticalAlignment="Center" Click="BtnAutoStart_Click"/>
+                        </Grid>
+                    </Grid>
+                </Border>
+
+                <Button Content="✅ 保存并运行" Height="55" Background="#007ACC" Foreground="White" FontSize="18" FontWeight="Bold" Margin="0,5,0,20" Click="BtnStart_Click">
+                    <Button.Resources>
+                        <Style TargetType="Border">
+                            <Setter Property="CornerRadius" Value="8"/>
+                        </Style>
+                    </Button.Resources>
+                    <Button.Effect>
+                        <DropShadowEffect BlurRadius="10" ShadowDepth="2" Direction="270" Opacity="0.3"/>
+                    </Button.Effect>
+                </Button>
+            </StackPanel>
+        </ScrollViewer>
+
+        <Border Grid.Column="1" Background="#333" CornerRadius="8" ClipToBounds="True">
+            <Canvas x:Name="PreviewCanvas">
+                <TextBlock Text="三态效果预览" Foreground="#999" Canvas.Left="10" Canvas.Top="10" FontWeight="Bold"/>
+                <TextBlock Text="中文态" Foreground="#AAA" Canvas.Left="50" Canvas.Top="80"/>
+                <TextBlock Text="英小写" Foreground="#AAA" Canvas.Left="50" Canvas.Top="180"/>
+                <TextBlock Text="英大写" Foreground="#AAA" Canvas.Left="50" Canvas.Top="280"/>
+
+                <Canvas Canvas.Left="150" Canvas.Top="80">
+                    <Path Data="M0,0 L0,24 L6,18 L12,30 L16,28 L10,16 L18,16 Z" Fill="White" Stroke="Black"/>
+                    <Canvas x:Name="CvsPreviewCn"/>
+                </Canvas>
+                <Canvas Canvas.Left="150" Canvas.Top="180">
+                    <Path Data="M0,0 L0,24 L6,18 L12,30 L16,28 L10,16 L18,16 Z" Fill="White" Stroke="Black"/>
+                    <Canvas x:Name="CvsPreviewEnSmall"/>
+                </Canvas>
+                <Canvas Canvas.Left="150" Canvas.Top="280">
+                    <Path Data="M0,0 L0,24 L6,18 L12,30 L16,28 L10,16 L18,16 Z" Fill="White" Stroke="Black"/>
+                    <Canvas x:Name="CvsPreviewEnCaps"/>
+                </Canvas>
+            </Canvas>
+        </Border>
+    </Grid>
+</Window>
